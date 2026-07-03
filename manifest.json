@@ -100,7 +100,7 @@
   {
    "file": "decks/Trans_01_ABO-Rh-Antibody-Screen-Compatibility.pptx",
    "code": "Trans_01",
-   "slides": 40,
+   "slides": 83,
    "block": "Transfusion Medicine",
    "blockKey": "trans",
    "color": "AD1457",
@@ -112,7 +112,7 @@
   {
    "file": "decks/Trans_02_Antibody-Identification-and-Complex-Serology.pptx",
    "code": "Trans_02",
-   "slides": 51,
+   "slides": 87,
    "block": "Transfusion Medicine",
    "blockKey": "trans",
    "color": "AD1457",
@@ -124,7 +124,7 @@
   {
    "file": "decks/Trans_03_Transfusion-Reactions.pptx",
    "code": "Trans_03",
-   "slides": 40,
+   "slides": 80,
    "block": "Transfusion Medicine",
    "blockKey": "trans",
    "color": "AD1457",
@@ -136,7 +136,7 @@
   {
    "file": "decks/Trans_04_Component-Therapy-and-Massive-Transfusion.pptx",
    "code": "Trans_04",
-   "slides": 34,
+   "slides": 71,
    "block": "Transfusion Medicine",
    "blockKey": "trans",
    "color": "AD1457",
@@ -148,7 +148,7 @@
   {
    "file": "decks/Trans_05_Special-Topics-in-Blood-Bank.pptx",
    "code": "Trans_05",
-   "slides": 34,
+   "slides": 72,
    "block": "Transfusion Medicine",
    "blockKey": "trans",
    "color": "AD1457",
