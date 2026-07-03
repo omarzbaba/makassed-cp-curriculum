@@ -280,7 +280,7 @@
   {
    "file": "decks/Immuno_01_Immunoassay-Principles-Test-Performance.pptx",
    "code": "Immuno_01",
-   "slides": 29,
+   "slides": 65,
    "block": "Immunology & Serology",
    "blockKey": "immuno",
    "color": "6A1B9A",
@@ -292,7 +292,7 @@
   {
    "file": "decks/Immuno_02_Autoimmune-Serology.pptx",
    "code": "Immuno_02",
-   "slides": 29,
+   "slides": 67,
    "block": "Immunology & Serology",
    "blockKey": "immuno",
    "color": "6A1B9A",
@@ -304,7 +304,7 @@
   {
    "file": "decks/Immuno_03_Infectious-Disease-Serology.pptx",
    "code": "Immuno_03",
-   "slides": 28,
+   "slides": 64,
    "block": "Immunology & Serology",
    "blockKey": "immuno",
    "color": "6A1B9A",
@@ -316,7 +316,7 @@
   {
    "file": "decks/Immuno_04_Allergy-Immunodeficiency-Protein-Testing.pptx",
    "code": "Immuno_04",
-   "slides": 28,
+   "slides": 67,
    "block": "Immunology & Serology",
    "blockKey": "immuno",
    "color": "6A1B9A",
