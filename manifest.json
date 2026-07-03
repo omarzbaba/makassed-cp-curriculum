@@ -328,7 +328,7 @@
   {
    "file": "decks/Molecular_01_Molecular-Methods-for-Residents.pptx",
    "code": "Molecular_01",
-   "slides": 30,
+   "slides": 68,
    "block": "Molecular & Cytogenetics",
    "blockKey": "molecular",
    "color": "00838F",
@@ -340,7 +340,7 @@
   {
    "file": "decks/Molecular_02_Variant-Interpretation-and-Reporting.pptx",
    "code": "Molecular_02",
-   "slides": 29,
+   "slides": 66,
    "block": "Molecular & Cytogenetics",
    "blockKey": "molecular",
    "color": "00838F",
@@ -352,7 +352,7 @@
   {
    "file": "decks/Molecular_03_Molecular-Testing-in-Hematologic-Malignancy.pptx",
    "code": "Molecular_03",
-   "slides": 30,
+   "slides": 67,
    "block": "Molecular & Cytogenetics",
    "blockKey": "molecular",
    "color": "00838F",
@@ -364,7 +364,7 @@
   {
    "file": "decks/Molecular_04_Solid-Tumor-and-Germline-Testing.pptx",
    "code": "Molecular_04",
-   "slides": 29,
+   "slides": 67,
    "block": "Molecular & Cytogenetics",
    "blockKey": "molecular",
    "color": "00838F",
@@ -376,7 +376,7 @@
   {
    "file": "decks/Molecular_05_Validation-QC-Bioinformatics.pptx",
    "code": "Molecular_05",
-   "slides": 29,
+   "slides": 67,
    "block": "Molecular & Cytogenetics",
    "blockKey": "molecular",
    "color": "00838F",
