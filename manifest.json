@@ -160,7 +160,7 @@
   {
    "file": "decks/Chem_01_Analytic-Techniques-and-Error.pptx",
    "code": "Chem_01",
-   "slides": 31,
+   "slides": 68,
    "block": "Clinical Chemistry",
    "blockKey": "chem",
    "color": "1565C0",
@@ -172,7 +172,7 @@
   {
    "file": "decks/Chem_02_Electrolytes-Osmolality-Acid-Base.pptx",
    "code": "Chem_02",
-   "slides": 29,
+   "slides": 66,
    "block": "Clinical Chemistry",
    "blockKey": "chem",
    "color": "1565C0",
@@ -184,7 +184,7 @@
   {
    "file": "decks/Chem_03_Renal-Liver-Cardiac-Biomarkers.pptx",
    "code": "Chem_03",
-   "slides": 30,
+   "slides": 67,
    "block": "Clinical Chemistry",
    "blockKey": "chem",
    "color": "1565C0",
@@ -196,7 +196,7 @@
   {
    "file": "decks/Chem_04_Endocrine-and-Protein-Testing.pptx",
    "code": "Chem_04",
-   "slides": 30,
+   "slides": 62,
    "block": "Clinical Chemistry",
    "blockKey": "chem",
    "color": "1565C0",
@@ -208,7 +208,7 @@
   {
    "file": "decks/Chem_05_Toxicology-TDM-POCT.pptx",
    "code": "Chem_05",
-   "slides": 29,
+   "slides": 67,
    "block": "Clinical Chemistry",
    "blockKey": "chem",
    "color": "1565C0",
