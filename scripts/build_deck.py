@@ -120,7 +120,10 @@ def build(deck_path, out_path, content, cfg):
     Ctpl = _capture(prs, cfg['content_tpl'] - 1)
     for ns in sorted(content.get('new_slides', []), key=lambda x: x['after_slide'], reverse=True):
         s = _clone_captured(prs, Ctpl, after_idx=ns['after_slide'] - 1)
-        _set_text(s, cfg['c_eyebrow'], f"{PREFIX}   ·   {ns['section_eyebrow'].upper()}")
+        eyebrow = ns['section_eyebrow']
+        if '·' in eyebrow:            # agents sometimes include the full prefix — keep only the trailing tag
+            eyebrow = eyebrow.split('·')[-1]
+        _set_text(s, cfg['c_eyebrow'], f"{PREFIX}   ·   {_clean(eyebrow).strip().upper()}")
         _set_text(s, cfg['c_title'], ns['title'])
         _set_text(s, cfg['c_left_label'], ns['left_label'].upper())
         _set_bullets(s, cfg['c_left_bul'], ns['left_bullets'])
@@ -154,19 +157,46 @@ def build(deck_path, out_path, content, cfg):
     prs.save(out_path)
     return len(list(prs.slides))
 
-# Heme_01 template config
-HEME01 = {
-    'prefix': 'HEMATOLOGY & COAGULATION', 'color': 'C62133', 'body': '33444F',
-    'content_tpl': 7, 'q_tpl': 20, 'a_tpl': 21,
+# Shape roles are identical across every deck (shared generator); only template
+# positions, the eyebrow prefix, and the block color vary — all auto-detected.
+ROLES = {
+    'body': '33444F',
     'c_eyebrow': 'Text 0', 'c_title': 'Text 1',
     'c_left_label': 'Text 3', 'c_left_bul': 'Text 4', 'c_right_label': 'Text 6', 'c_right_bul': 'Text 7',
     'q_header': 'Text 0', 'q_stem': 'Text 2', 'q_options': 'Text 3',
     'a_header': 'Text 0', 'a_stem': 'Text 2', 'a_options': 'Text 3', 'a_answer': 'Text 5', 'a_expl': 'Text 6',
 }
-CONFIGS = {'Heme_01': HEME01}
+CONTENT_SIG = {'Text 0', 'Text 1', 'Shape 2', 'Text 3', 'Text 4', 'Shape 5', 'Text 6', 'Text 7', 'Text 8', 'Text 9'}
+BLOCK_COLOR = {
+    'HEMATOLOGY & COAGULATION': 'C62133', 'TRANSFUSION MEDICINE': 'AD1457', 'CLINICAL CHEMISTRY': '1565C0',
+    'MICROBIOLOGY': '2E7D32', 'IMMUNOLOGY & SEROLOGY': '6A1B9A', 'MOLECULAR & CYTOGENETICS': '00838F',
+    'LABORATORY MANAGEMENT & QUALITY': '455A64',
+}
+
+def auto_config(deck_path):
+    prs = Presentation(deck_path)
+    content = q = a = None; prefix = None
+    for i, sl in enumerate(prs.slides):
+        names = set(sh.name for sh in sl.shapes)
+        txt = " ".join(sh.text_frame.text for sh in sl.shapes if sh.has_text_frame)
+        if content is None and names == CONTENT_SIG and 'Board-Style Review' not in txt:
+            content = i + 1
+            t0 = next(sh.text_frame.text for sh in sl.shapes if sh.name == 'Text 0')
+            prefix = t0.split('·')[0].strip() if '·' in t0 else t0.strip()
+        if q is None and 'Board-Style Review' in txt and 'ANSWER' not in txt:
+            q = i + 1
+        if a is None and 'Board-Style Review' in txt and 'ANSWER' in txt:
+            a = i + 1
+    if not (content and q and a and prefix):
+        raise RuntimeError(f"auto_config failed: content={content} q={q} a={a} prefix={prefix!r}")
+    cfg = dict(ROLES)
+    cfg.update(prefix=prefix, color=BLOCK_COLOR.get(prefix.upper(), '455A64'),
+               content_tpl=content, q_tpl=q, a_tpl=a)
+    return cfg
 
 if __name__ == '__main__':
     content = json.load(open(sys.argv[1]))
-    deck = sys.argv[2]; out = sys.argv[3]; cfgkey = sys.argv[4]
-    total = build(deck, out, content, CONFIGS[cfgkey])
-    print(f"built -> {total} slides")
+    deck = sys.argv[2]; out = sys.argv[3]
+    cfg = auto_config(deck)
+    total = build(deck, out, content, cfg)
+    print(f"built {cfg['prefix']} (content@{cfg['content_tpl']} q@{cfg['q_tpl']} a@{cfg['a_tpl']}) -> {total} slides")

@@ -40,7 +40,7 @@
   {
    "file": "decks/Coag_05_Coagulation-Testing-and-Bleeding-Thrombosis.pptx",
    "code": "Coag_05",
-   "slides": 29,
+   "slides": 63,
    "block": "Hematology & Coagulation",
    "blockKey": "heme",
    "color": "C62133",
@@ -52,7 +52,7 @@
   {
    "file": "decks/Heme_01_CBC-and-Peripheral-Smear.pptx",
    "code": "Heme_01",
-   "slides": 29,
+   "slides": 67,
    "block": "Hematology & Coagulation",
    "blockKey": "heme",
    "color": "C62133",
@@ -64,7 +64,7 @@
   {
    "file": "decks/Heme_02_Anemia-and-Red-Cell-Disorders.pptx",
    "code": "Heme_02",
-   "slides": 29,
+   "slides": 67,
    "block": "Hematology & Coagulation",
    "blockKey": "heme",
    "color": "C62133",
@@ -76,7 +76,7 @@
   {
    "file": "decks/Heme_03_Leukocytosis-Cytopenias-Leukemia-Screening.pptx",
    "code": "Heme_03",
-   "slides": 29,
+   "slides": 66,
    "block": "Hematology & Coagulation",
    "blockKey": "heme",
    "color": "C62133",
@@ -88,7 +88,7 @@
   {
    "file": "decks/Heme_04_Platelet-Disorders-and-Thrombocytopenia.pptx",
    "code": "Heme_04",
-   "slides": 30,
+   "slides": 68,
    "block": "Hematology & Coagulation",
    "blockKey": "heme",
    "color": "C62133",
