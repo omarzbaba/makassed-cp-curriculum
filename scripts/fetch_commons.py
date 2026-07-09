@@ -82,7 +82,8 @@ if __name__ == "__main__":
     reqs = json.load(open(sys.argv[1]))
     outdir = sys.argv[2]
     os.makedirs(outdir, exist_ok=True)
-    meta = {}
+    mpath = os.path.join(outdir, "_meta.json")
+    meta = json.load(open(mpath)) if os.path.exists(mpath) else {}   # MERGE, don't clobber
     for r in reqs:
         key, query = r["key"], r["query"]
         cands = search(query)
