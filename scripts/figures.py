@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Insert figure slides (licensed photos + original diagrams) into a deck, cloning
 its own content template so figures match the design. Reusable across all decks."""
-import copy, sys, json
+import copy, sys, json, html as _html
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
@@ -67,31 +67,53 @@ def box(s, l, t, w, h, text, fill, fg="FFFFFF", size=11, bold=True):
     tf = sp.text_frame; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     tf.margin_top = Pt(2); tf.margin_bottom = Pt(2)
     p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
-    r = p.add_run(); r.text = text; r.font.size = Pt(size); r.font.bold = bold
+    r = p.add_run(); r.text = _html.unescape(text or ""); r.font.size = Pt(size); r.font.bold = bold
     r.font.color.rgb = RGBColor.from_string(fg)
     return sp
 
 
-def add_columns_diagram(prs, Ctpl, after_idx, prefix, color, eyebrow, title, top_box, columns, caption="Original schematic · Makassed CP Curriculum"):
-    """top_box: str or None. columns: list of (header, [items])."""
+def _cols(columns):
+    """Accept columns as list of (header, items) tuples OR list of {header, items} dicts."""
+    out = []
+    for c in columns:
+        if isinstance(c, dict):
+            out.append((c.get("header", ""), c.get("items", [])))
+        else:
+            out.append((c[0], c[1]))
+    return out
+
+def add_columns_diagram(prs, Ctpl, after_idx, prefix, color, eyebrow, title, top_box, columns,
+                        caption="Original schematic · Makassed CP Curriculum"):
+    """top_box: str ('' = none; long strings render as a full-width bar). columns: (header,items) or {header,items}."""
     s = _blank_figure(prs, Ctpl, after_idx, prefix, eyebrow, title)
-    if top_box:
-        box(s, Inches(5.4), Inches(1.65), Inches(2.5), Inches(0.55), top_box, NAVY, size=14)
-        ctop = Inches(2.6)
+    cols = _cols(columns)
+    tb_txt = (top_box or "").strip()
+    if tb_txt:
+        if len(tb_txt) > 26:  # long root → full-width navy bar
+            box(s, Inches(0.55), Inches(1.62), Inches(12.23), Inches(0.5), tb_txt, NAVY, size=11)
+        else:
+            box(s, Inches(5.15), Inches(1.62), Inches(3.0), Inches(0.5), tb_txt, NAVY, size=14)
+        ctop = int(Inches(2.42))
     else:
-        ctop = Inches(1.75)
-    n = len(columns)
-    x0 = Inches(0.55); total = Inches(12.23); gap = Inches(0.2)
-    colw = Emu(int((int(total) - (n - 1) * int(gap)) / n))
-    for ci, (hdr, items) in enumerate(columns):
-        x = Emu(int(x0) + ci * (int(colw) + int(gap)))
-        box(s, x, ctop, colw, Inches(0.55), hdr, color, size=12)
-        y = Emu(int(ctop) + int(Inches(0.72)))
-        ih = Inches(0.66)
+        ctop = int(Inches(1.72))
+    n = len(cols)
+    x0 = int(Inches(0.55)); total = int(Inches(12.23)); gap = int(Inches(0.18))
+    colw = int((total - (n - 1) * gap) / n)
+    hh = int(Inches(0.5))
+    avail = int(Inches(6.82)) - ctop - hh - int(Inches(0.1))   # bottom ~6.82" leaves room for caption
+    maxit = max((len(items) for _, items in cols), default=1)
+    ihg = int(Inches(0.1))
+    ih = min(int(Inches(0.68)), int((avail - (maxit - 1) * ihg) / max(maxit, 1)))
+    isz = 10 if n >= 4 else (10.5 if n == 3 else 11)
+    hsz = 11.5 if n >= 4 else 12.5
+    for ci, (hdr, items) in enumerate(cols):
+        x = x0 + ci * (colw + gap)
+        box(s, Emu(x), Emu(ctop), Emu(colw), Emu(hh), hdr, color, size=hsz)
+        y = ctop + hh + ihg
         for it in items:
-            box(s, x, y, colw, ih, it, PANEL, fg=BODY, size=10.5, bold=False)
-            y = Emu(int(y) + int(ih) + int(Inches(0.12)))
-    tb = s.shapes.add_textbox(Inches(0.7), Inches(6.95), Inches(11.9), Inches(0.35))
+            box(s, Emu(x), Emu(y), Emu(colw), Emu(ih), it, PANEL, fg=BODY, size=isz, bold=False)
+            y += ih + ihg
+    tb = s.shapes.add_textbox(Inches(0.7), Inches(6.98), Inches(11.9), Inches(0.35))
     p = tb.text_frame.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
     r = p.add_run(); r.text = caption; r.font.size = Pt(9); r.font.color.rgb = RGBColor.from_string(MUTED)
     return s

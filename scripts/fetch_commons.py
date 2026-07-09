@@ -76,7 +76,10 @@ def pick(cands):
     return None
 
 def download(url, dest):
-    subprocess.run(["curl", "-sL", "-A", UA, url, "-o", dest], check=True, timeout=90)
+    # Wikimedia rate-limits (HTTP 429); curl --retry honors Retry-After and backs off internally
+    subprocess.run(["curl", "-sL", "--retry", "6", "--retry-delay", "6", "--retry-all-errors",
+                    "--retry-max-time", "150", "-A", UA, "-e", "https://commons.wikimedia.org/",
+                    url, "-o", dest], check=False, timeout=200)
 
 if __name__ == "__main__":
     reqs = json.load(open(sys.argv[1]))
@@ -84,27 +87,37 @@ if __name__ == "__main__":
     os.makedirs(outdir, exist_ok=True)
     mpath = os.path.join(outdir, "_meta.json")
     meta = json.load(open(mpath)) if os.path.exists(mpath) else {}   # MERGE, don't clobber
+    from PIL import Image
+    def valid_image(p):
+        try:
+            Image.open(p).verify(); return True
+        except Exception:
+            return False
     for r in reqs:
         key, query = r["key"], r["query"]
-        cands = search(query)
-        c = pick(cands)
-        if not c:
-            print(f"  MISS  {key:28} (no acceptably-licensed image for {query!r})")
+        if meta.get(key, {}).get("status") == "ok" and os.path.exists(meta[key].get("file", "")) and valid_image(meta[key]["file"]):
+            continue  # already have a good one
+        cands = [c for c in search(query) if c["ok_license"] and c["mime"] in ("image/jpeg", "image/png")
+                 and c["w"] >= 600 and c["h"] >= 450 and c["w"] <= 6000]
+        chosen = None
+        for c in cands[:6]:   # try candidates until one downloads as a real image
+            ext = ".png" if c["mime"] == "image/png" else ".jpg"
+            dest = os.path.join(outdir, key + ext)
+            try:
+                download(c["url"], dest)
+            except Exception:
+                continue
+            if valid_image(dest):
+                chosen = c; break
+        if not chosen:
+            print(f"  MISS  {key:28} (no downloadable acceptably-licensed image for {query!r})")
             meta[key] = {"status": "miss", "query": query}
             continue
-        ext = ".png" if c["mime"] == "image/png" else ".jpg"
-        dest = os.path.join(outdir, key + ext)
-        try:
-            download(c["url"], dest)
-        except Exception as e:
-            print(f"  FAIL  {key:28} download error: {e}")
-            meta[key] = {"status": "fail", "query": query}
-            continue
-        cred = f"{clean_author(c['author'])} · {c['license']} · Wikimedia Commons"
-        meta[key] = {"status": "ok", "file": dest, "credit": cred, "license": c["license"],
-                     "author": c["author"], "desc": c["desc"], "title": c["title"],
-                     "w": c["w"], "h": c["h"], "query": query}
-        print(f"  OK    {key:28} {c['w']}x{c['h']} {c['license']:14} {c['title'][:45]}")
+        cred = f"{clean_author(chosen['author'])} · {chosen['license']} · Wikimedia Commons"
+        meta[key] = {"status": "ok", "file": dest, "credit": cred, "license": chosen["license"],
+                     "author": chosen["author"], "desc": chosen["desc"], "title": chosen["title"],
+                     "url": chosen["url"], "w": chosen["w"], "h": chosen["h"], "query": query}
+        print(f"  OK    {key:28} {chosen['w']}x{chosen['h']} {chosen['license']:14} {chosen['title'][:45]}")
     json.dump(meta, open(os.path.join(outdir, "_meta.json"), "w"), ensure_ascii=False, indent=1)
     ok = sum(1 for m in meta.values() if m.get("status") == "ok")
     print(f"\nfetched {ok}/{len(reqs)} images -> {outdir}/_meta.json")
